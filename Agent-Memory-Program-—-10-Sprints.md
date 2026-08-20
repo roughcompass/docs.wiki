@@ -1,5 +1,3 @@
-# Agent Memory Program — 10 Sprints
- 
 **Status:** Draft v0.1 — for review
 **Scope:** Platform organisation (400 engineers, 200 repositories)
 **Cadence:** Ten sprints of ten business days — 100 working days, roughly 20 calendar weeks
@@ -122,7 +120,7 @@ This is the source for PR speed and remediation outcomes. Objective, complete, a
  
 ### Tier 3 — investigate, do not assume
  
-Copilot Business/Enterprise publishes org-level metrics — active users, suggestion acceptance rate, chat interaction counts — aggregated by team, which is the granularity the stepped-wedge design needs. **Confirm what the licence exposes in Sprint 1 rather than writing it off.** Same for whether an internal CLI or editor extension can be shipped to the 400.
+Copilot Business/Enterprise publishes org-level metrics — active users, suggestion acceptance rate, chat interaction counts — aggregated by team, which is the granularity the stepped-wedge design needs. Note the privacy floor: team-level data is suppressed below a minimum team size, so the smallest teams may return nothing. **Confirm what the licence exposes in Sprint 1 rather than writing it off.** Same for whether an internal CLI or editor extension can be shipped to the 400.
  
 ### Explicitly not used
  
@@ -172,6 +170,11 @@ Analysis: mixed model, team as random effect, sprint as fixed effect. **Pre-regi
  
 The cost, and it is real: a stepped wedge needs pre-crossover baseline data from teams that will not onboard for months. Tier 2 collection must be switched on across the **entire platform organisation in Sprint 1**, not just the pilot team.
  
+## Limits of inference — stated now, not discovered later
+ 
+- **Effect sizes without mechanisms.** The stepped wedge says reliably *whether* rework, review rounds, and cycle time moved. Without session data it says only weakly *why*. The Sprint 10 report states this rather than back-filling a causal story that was never measured.
+- **The substitution hypothesis.** Closing a knowledge gap can relocate human intervention downstream instead of removing it: an agent that proceeds confidently produces more output, and more output needs more review. Rework ratio and review rounds on crossed-over teams are the explicit test of this, not a generic guardrail.
+- **Call-rate before ranking.** From the first day of agent integration (Sprint 8), instrument tool-call issuance. A memory the agent never queries produces the same outcome data as a memory that failed — and the fixes are completely different.
 ## Forward compatibility
  
 When MCP or a client ships, richer signals return — turns-to-PR, stall taxonomy, autonomous completion, per-task randomisation. Build for that now:
@@ -254,7 +257,7 @@ Only the pilot is chosen deliberately. **Every subsequent crossover order is ran
  
 ## Sprint 1 · Ground truth, baselines, and experimental design
  
-**Why now.** Three assumptions get tested here — that knowledge is derivable from code, that ownership data is usable, and that the remediation bottleneck is knowledge rather than deployment. Any of them failing changes the program.
+**Why now.** Three unknowns get sized here — whether ownership data is trustworthy enough to attest against (the only true stop condition), what share of real questions derived knowledge covers in this estate (a fork that sets the canon-versus-derivation mix), and whether the remediation bottleneck is knowledge or deployment throughput (which decides what the program can honestly promise). Each answer changes the plan; none of them can be assumed.
  
 **Team selection.** 8–15 repos, engaged lead, real onboarding pain, services others depend on. Deliberately not the best-documented team.
  
@@ -270,18 +273,21 @@ Only the pilot is chosen deliberately. **Every subsequent crossover order is ran
 - **1.4 Tier 2 collection live across the entire platform organisation.** All 200 repos, all ~48 teams. Rework, review rounds, cycle-time segments, cross-repo contribution, remediation segments. This is the stepped wedge's pre-crossover baseline and must start now for teams that will not onboard until Sprint 8
 - **1.5 Stepped-wedge design pre-registered** — randomised crossover order, analysis plan, primary and secondary endpoints, written before any data is seen and lodged somewhere it cannot be quietly revised
 - **1.6 The answer key.** 40 real questions with hand-verified answers and sources, from support-channel history, the onboarding buddy, and a session with the lead
-- **1.7 Derivability measurement.** Each of the 40 classified: answerable from code alone / code plus a named human / only from someone's head
+- **1.7 Knowledge-overlap measurement.** Each of the 40 classified: answerable from code alone / code plus a named human / only from someone's head. **A sizing exercise, not a go/no-go** — deriving a catalog from code is commodity; the open question is what share of real questions it covers in this estate. The result sets the canon-versus-derivation mix, the curation budget, and the team shape
 - **1.8 Ownership accuracy check** — CODEOWNERS versus reality, with commit-history fallback measured too
 - **1.9 Remediation clock decomposition.** Split current MTTR into advisory→triage, triage→PR, PR→merge, merge→deployed. **If merge→deployed is 70–80% of the clock, deployment throughput is the constraint and this program will not move MTTR.** Two days against existing ticket and pipeline data
 - **1.10 Tier 3 feasibility.** What the Copilot licence actually exposes, and whether an internal CLI and editor extension can be shipped to the 400. Two days. Both answers change what is possible from Sprint 8 onward
 - **1.11 The three rules published:** never reported per individual, explicitly not a performance measure, guardrails reported with equal prominence
+- **1.12 Existing-tooling audit.** What code-intelligence and catalog tooling already runs in the estate — service catalog, Backstage, Sourcegraph, internal code search — what it covers, and what its data quality looks like. Anything usable is read as a Verified source. Catalog construction is commodity and is not rebuilt here
 ### Exit criteria
  
-Tier 2 flowing org-wide · crossover order randomised and pre-registered · derivability rate documented · ownership accuracy for both methods · remediation clock decomposed · Tier 3 feasibility answered
+Tier 2 flowing org-wide · crossover order randomised and pre-registered · knowledge-overlap share documented and the canon-versus-derivation mix proposed · ownership accuracy for both methods · remediation clock decomposed · Tier 3 feasibility answered · existing-tooling audit complete
  
 ### Stop condition
  
-Derivability under 25% **and** ownership accuracy under 60% on both methods → stop. Ownership data becomes the project; memory follows it.
+Ownership accuracy under 60% on both methods, and not repairable within the horizon → stop. Nothing can be attested against bad ownership data — derivation and canon both depend on it. Ownership remediation becomes the project; memory follows it.
+ 
+Low knowledge-overlap is **not** a stop — it is a fork. At roughly 30% or under, canon becomes the product and curation the main cost centre: re-weight the plan, reshape the team, and reset sponsor expectations before Sprint 2.
  
 ---
  
@@ -303,7 +309,7 @@ Derivability under 25% **and** ownership accuracy under 60% on both methods → 
 - **2.8** First Tier 2 baseline report published org-wide
 ### Exit criteria
  
-~50 repos ingested · full re-derivation under 15 minutes · incremental under 60 seconds per merge · derivability on new teams within 15 points of Sprint 1 (if not, the method is team-specific and needs rework before scaling) · **for any published advisory, every affected repo listed with owner, reconciling with the SCA tool within 5%**
+~50 repos ingested · full re-derivation under 15 minutes · incremental under 60 seconds per merge · knowledge-overlap on new teams within 15 points of Sprint 1 (if not, the method is team-specific and needs rework before scaling) · **for any published advisory, every affected repo listed with owner, reconciling with the SCA tool within 5%**
  
 ---
  
@@ -396,7 +402,7 @@ Three teams cross over with **zero core-team engineering hours** · median regis
 - **6.8** First quarterly sampled touchpoint study (10–15 structured interviews)
 ### Exit criteria
  
-Top-20 recurring platform questions answerable from canon · 100% of entries have a named owner who has attested in writing · canon is the answer surface, measured as a drop in corresponding wiki traffic — otherwise a system has been added rather than consolidated
+Top-20 recurring platform questions answerable from canon · 100% of entries have a named owner who has attested in writing · canon is the answer surface — measured as a drop in corresponding wiki page traffic where analytics exist, and via the quarterly interview study's "where did you look first" question where they do not. Otherwise a system has been added rather than consolidated
  
 ---
  
@@ -427,7 +433,7 @@ Ranking improvement demonstrated · **median gap cluster shows measurable decay 
 - **8.1 Fleet-scale impact analysis.** Given an advisory: affected-repo set, direct and transitive paths, owners, deployment blast radius from connection memory, prior-attempt history from event memory
 - **8.2** Remediation work queue with per-repo context assembled automatically
 - **8.3** Exception and risk-acceptance path wired to canon definitions
-- **8.4 Agent integration milestone.** The CLI is exposed as a callable tool for agent workflows — via MCP if now available, or as a shell tool if not. **This is where the autonomy story starts**, and it is a named deliverable rather than a hope
+- **8.4 Agent integration milestone.** The CLI is exposed as a callable tool for agent workflows — via MCP if now available, or as a shell tool if not. **This is where the autonomy story starts**, and it is a named deliverable rather than a hope. Tool-call issuance is instrumented from day one, so "the agent never asked" is distinguishable from "it asked and memory missed" — the fixes are completely different
 - **8.5** If Tier 3 feasibility allowed it: editor extension ships, with `agent_session_id` populated for the first time
 ### Diffusion
  
@@ -439,7 +445,7 @@ Ranking improvement demonstrated · **median gap cluster shows measurable decay 
 - **8.9** Dual MTTR reporting established
 ### Exit criteria
  
-**A real advisory triaged end to end, recall verified at 100% against the SCA tool**, with a documented reduction in analyst hours against the Sprint 1 baseline · agent-callable memory demonstrated in at least one real workflow
+**A real advisory triaged end to end, recall verified at 100% against the SCA tool**, with a documented reduction in analyst hours against the Sprint 1 baseline · agent-callable memory demonstrated in at least one real workflow · agent tool-call-rate telemetry flowing
  
 ---
  
@@ -479,7 +485,7 @@ Campaign completed within SLA · zero attributable incidents · **human interven
 - **10.5** Handover of champion network and attestation cycle to a permanent owner
 ### Evidence
  
-- **10.6** Full-program report: stepped-wedge results with confidence intervals, all metric categories, net engineering hours returned, and the failures. **State plainly which segment moved and which did not** — if the constraint turned out to be deployment throughput, that finding is worth more than a flattering number
+- **10.6** Full-program report: stepped-wedge results with confidence intervals, all metric categories, net engineering hours returned, and the failures. **State plainly which segment moved and which did not** — if the constraint turned out to be deployment throughput, that finding is worth more than a flattering number. State the inference limit too: the wedge gives trustworthy effect sizes and only weak mechanism identification — do not back-fill a causal story that was never measured
 - **10.7** Written compliance position for steady-state operation
 - **10.8** Next-horizon decision pack. Given the constraints, the two most likely correct recommendations are **deepen agent integration** (the autonomy story this horizon deferred) and **deepen remediation coverage** — not expand the audience
 ### Exit criteria
@@ -492,9 +498,10 @@ An owned, staffed operating model that does not need re-funding to survive · ho
  
 | Point | Condition | Action |
 |---|---|---|
-| End S1 | Derivability <25% and ownership accuracy <60% both methods | Stop. Ownership data becomes the project |
+| End S1 | Ownership accuracy <60% both methods, not repairable | Stop. Nothing can be attested — ownership remediation becomes the project |
+| End S1 | Knowledge-overlap share ~30% or under | A fork, not a stop. Canon becomes the product; re-weight plan, team, and sponsor expectations |
 | End S1 | merge→deployed is 70%+ of remediation clock | Deployment throughput is the constraint. Reset the MTTR promise now; keep the knowledge case |
-| End S2 | New-team derivability >15 points below Sprint 1 | Rework the method before scaling |
+| End S2 | New-team knowledge-overlap >15 points below Sprint 1 | Rework the method before scaling |
 | End S3 | CLI p95 above 2 seconds, or fewer than 50 queries/week from the pilot | The surface is not beating Slack. Fix before crossing over anyone else — every later crossover inherits the problem and pollutes the wedge |
 | End S4 | No written compliance position | Replan S5–S10 around pre-approval gates; reset sponsor expectations |
 | Continuous | Confidently-wrong rate >8% | Freeze crossovers. Fix precision before adding sources |
@@ -539,7 +546,7 @@ Carried from the memory-type specification. None are settled; all are proposals 
 | D4 | Procedure auto-demote threshold | 2 consecutive failed executions → back to candidate |
 | D5 | Graph store or edge table | Edge table on existing Postgres until ~1M edges |
 | D6 | Connection traversal depth cap | Depth 2 |
-| D7 | Inferred-preference decay | 60-day half-life unless reconfirmed |
+| D7 | Inferred-preference decay | 60-day half-life unless reconfirmed *(deferred — preference memory is a stub in this program)* |
 | D8 | Retrieval cap per query | 8 items, hard cap, unfilled slots left empty |
 | D9 | Canon human gate | Mandatory, with a named owner per entry |
 | D10 | Invalidated-fact audit retention | 2 years, then tombstone |
