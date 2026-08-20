@@ -1,6 +1,4 @@
-# Agent Memory Layer — Now / Next / Later
- 
-**Status:** Draft v0.1
+ **Status:** Draft v0.1
 **Companion to:** [10-Sprint Program](10-sprint-program.md)
  
 Horizons are defined by what becomes true, not by dates. Sprint mappings are indicative.
@@ -14,14 +12,16 @@ Horizons are defined by what becomes true, not by dates. Sprint mappings are ind
 | **In one line** | Memory answers questions engineers ask | Memory answers questions agents ask, and does work | Memory is how the organisation knows things |
 | **Who it serves** | Engineers, directly | Agents, and through them engineers | The wider bank |
 | **Indicative** | Sprints 1–5 (~10 weeks) | Sprints 6–10 (~10 weeks) | Beyond the 100 days |
-| **The bet being tested** | Is enough knowledge derivable from code to be worth the machinery? | Does agent-reachable memory actually reduce human intervention? | Does this become infrastructure, or stay a tool? |
-| **Fails if** | Derivability is low and ownership data is unusable | Curation cost exceeds hours returned | Nobody owns it once the program ends |
+| **The open question** | Is ownership data trustworthy enough to attest against — and what share of real questions can derived knowledge cover? | What share of agent interventions are knowledge-shaped, and does closing them return more than the curation costs? | Does this become infrastructure, or stay a tool? |
+| **Fails if** | Ownership data cannot be trusted or repaired | Curation cost exceeds hours returned | Nobody owns it once the program ends |
  
 ---
  
 ## NOW — derived, reachable, trusted
  
 **What becomes true:** an engineer can ask a question about any onboarded service and get a fast, cited, policy-filtered answer derived from code — and can see exactly where it came from.
+ 
+**Posture: integrate before building.** Deriving a service catalog from code is commodity — Backstage, Sourcegraph, and code search cleared that bar years ago. Sprint 1 audits what already runs in the estate and reads it as a Verified source rather than rebuilding it. The differentiated work is what the industry has not commoditised: the trust and attestation model over knowledge with no source of truth, retrieval-time access control that holds in a regulated environment, audit-grade provenance from advisory feed to fleet state, and delivery in a form agents can consume.
  
 ### Knowledge acquisition
 - Derivation from code, CI, infrastructure-as-code, CODEOWNERS, build manifests, architecture decision records
@@ -49,12 +49,13 @@ Horizons are defined by what becomes true, not by dates. Sprint mappings are ind
 ### Measurement
 - Tier 2 census live across the **entire** organisation, including teams that will not onboard for months
 - Stepped-wedge crossover order randomised and pre-registered before any data is seen
+- **Knowledge-overlap share measured as a sizing exercise, not a go/no-go** — what fraction of real engineer questions derived knowledge can answer here. The result sets the canon-versus-derivation mix, the curation budget, and the team shape for NEXT
 - Headline: knowledge-gap rate, rework ratio
 ### Explicit non-goals
 Prose ingestion · agent integration · any learning loop · procedure memory · canon at scale · a graph database
  
 ### Gate to NEXT
-Derivability proven · compliance position in writing · surface beating the "faster than Slack" bar with real weekly usage · self-service onboarding running with zero core-team hours
+Ownership data proven attestable · knowledge-overlap share measured and the canon-versus-derivation mix decided · compliance position in writing · surface beating the "faster than Slack" bar with real weekly usage · self-service onboarding running with zero core-team hours
  
 ---
  
@@ -91,6 +92,10 @@ Derivability proven · compliance position in writing · surface beating the "fa
 - Dual MTTR — to merge, and to deployed-and-verified
 - Net engineering hours returned, tracked from the sprint curation load begins
 - Quarterly sampled touchpoint study
+### Honest limits, stated up front
+- **The wedge yields effect sizes, not mechanisms.** Without session data, the analysis says reliably *whether* rework and cycle time moved, and only weakly *why*. Report it that way rather than back-filling a causal story that was never measured
+- **Substitution is a named hypothesis, not a footnote.** Closing a knowledge gap can relocate intervention downstream — more confident output, more review — rather than remove it. Rework ratio and review rounds on crossed-over teams are its explicit test
+- **A perfect memory an agent never queries returns nothing.** Instrument tool-call issuance from the first day of agent integration, so "the agent never asked" is distinguishable from "it asked and memory missed" — the fixes are completely different
 ### Explicit non-goals
 Unattended deployment · the 8,000-engineer audience · automated promotion without a human for anything high-risk
  
@@ -136,7 +141,10 @@ Track these as dependencies with named owners. None of them will resolve because
  
 | Signal | Implication |
 |---|---|
-| Derivability under 25% | Code is not a sufficient source. Canon must carry far more, which changes team shape and the whole NOW horizon |
+| Ownership accuracy under 60% and not repairable | **Stop.** Nothing can be attested against bad ownership data — derivation and canon both depend on it. Ownership remediation becomes the project |
+| Knowledge-overlap share comes in low (~30% or under) | **A fork, not a stop.** Canon becomes the product and curation the main cost centre — reshape the team and timeline before NEXT |
+| Agents integrate but rarely call the memory tool | An integration and prompting defect, not a retrieval defect. Fix call sites before spending anything on ranking |
+| Rework or review rounds rise as gap rate falls | Substitution — intervention relocated downstream, not removed. Re-examine what memory is teaching agents to attempt |
 | `merge → deployed` dominates the remediation clock | Deployment throughput is the constraint. Remediation MTTR will not move; keep the intervention case, drop the MTTR promise |
 | Confidently-wrong rate above 8% | Freeze diffusion entirely. Precision before reach — trust lost here does not come back |
 | Gap clusters not decaying after curation | The loop is not closing. Diagnose retrieval before authoring more content |
